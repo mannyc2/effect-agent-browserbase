@@ -1,0 +1,13 @@
+{
+  // Builds the package for npm: plain JavaScript and its types. Bun takes the source.
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "rootDir": "./src",
+    "outDir": "./dist",
+    "declaration": true,
+    "sourceMap": true,
+    "rewriteRelativeImportExtensions": true
+  },
+  "include": ["./src"]
+}
