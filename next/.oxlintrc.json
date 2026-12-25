@@ -1,0 +1,137 @@
+{
+  "$schema": "./node_modules/@effect/tsgo/oxlint-schema.json",
+  // Run as `effect-tsgo oxlint --type-aware`, which brings Effect's rules in as the effecttsgo plugin. Effect's strict
+  // preset holds for the whole repo; the type check also runs Effect's language service, with its own severities
+  // (tsconfig.base.json). These are effect-browser's settings, less its own plugin.
+  "extends": ["./node_modules/@effect/tsgo/oxlint-presets/strict.json"],
+  "plugins": ["typescript", "import", "effecttsgo"],
+  "categories": {
+    "correctness": "error"
+  },
+  "ignorePatterns": ["**/dist/**"],
+  "rules": {
+    "no-throw-literal": "error",
+    // LAY-06: no import cycles, type-only imports included.
+    "import/no-cycle": ["error", { "ignoreTypes": false }],
+    // The type check holds what these hold.
+    "import/namespace": "off",
+    "import/default": "off",
+    // The owner's ruling, which the type check keeps too (tsconfig.base.json): unstable modules may be used.
+    "effecttsgo/unstable-api-usage": "off",
+    // The strict set (PAT-04, LAY-07): the effect-native rules, the type-aware checks, at most 500 code lines a file
+    // and a complexity of 20.
+    "max-lines": ["error", { "max": 500, "skipBlankLines": true, "skipComments": true }],
+    "complexity": ["error", { "max": 20 }],
+    "effecttsgo/async-function": "error",
+    "effecttsgo/crypto-random-uuid": "error",
+    "effecttsgo/crypto-random-uuid-in-effect": "error",
+    "effecttsgo/extends-native-error": "error",
+    "effecttsgo/global-console": "error",
+    "effecttsgo/global-console-in-effect": "error",
+    "effecttsgo/global-date": "error",
+    "effecttsgo/global-date-in-effect": "error",
+    "effecttsgo/global-fetch": "error",
+    "effecttsgo/global-fetch-in-effect": "error",
+    "effecttsgo/global-json": "error",
+    "effecttsgo/global-json-in-effect": "error",
+    "effecttsgo/global-random": "error",
+    "effecttsgo/global-random-in-effect": "error",
+    "effecttsgo/global-timers": "error",
+    "effecttsgo/global-timers-in-effect": "error",
+    "effecttsgo/instance-of-schema": "error",
+    "effecttsgo/new-promise": "error",
+    "effecttsgo/node-builtin-import": "error",
+    "effecttsgo/prefer-effect-array": "error",
+    "effecttsgo/prefer-effect-number": "error",
+    "effecttsgo/prefer-effect-record": "error",
+    "effecttsgo/prefer-effect-string": "error",
+    "effecttsgo/process-env": "error",
+    "effecttsgo/process-env-in-effect": "error",
+    "effecttsgo/promise-all-in-effect": "error",
+    "effecttsgo/promise-race-in-effect": "error",
+    "effecttsgo/schema-sync": "error",
+    "typescript/unbound-method": "error",
+    "typescript/no-base-to-string": "error",
+    "typescript/no-meaningless-void-operator": "error",
+    "typescript/restrict-template-expressions": "error",
+    "typescript/no-useless-default-assignment": "error",
+    "typescript/require-array-sort-compare": "error",
+    "typescript/no-duplicate-type-constituents": "error",
+    "typescript/no-floating-promises": "error",
+    "effecttsgo/schema-number": "error",
+    "effecttsgo/schema-sync-in-effect": "error",
+    "effecttsgo/prefer-typed-schema-decoder": "error",
+    "effecttsgo/unnecessary-fail-yieldable-error": "error",
+    "effecttsgo/schema-struct-with-tag": "error",
+    "effecttsgo/unnecessary-effect-gen": "error",
+    "effecttsgo/effect-sleep-zero-to-yield-now": "error",
+    "effecttsgo/sync-to-succeed": "error",
+    "effecttsgo/lazy-effect": "error",
+    "no-unused-vars": [
+      "error",
+      {
+        "argsIgnorePattern": "^_",
+        "varsIgnorePattern": "^_",
+        "caughtErrorsIgnorePattern": "^_",
+        "destructuredArrayIgnorePattern": "^_"
+      }
+    ],
+    "typescript/ban-ts-comment": "error",
+    "effecttsgo/missing-concurrency-option": "error",
+    // Deep imports only: the effect barrel is 88% of the root import time and hides unstable modules.
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [{ "name": "effect", "message": "Import Effect by subpath (effect/Schema), never the effect barrel." }]
+      }
+    ]
+  },
+  "overrides": [
+    {
+      // The library: no platform code, no casts, and functions that fit on a few screens.
+      "files": ["src/**"],
+      "rules": {
+        "max-lines-per-function": ["error", { "max": 200 }],
+        "typescript/consistent-type-assertions": ["error", { "assertionStyle": "never" }],
+        "typescript/no-explicit-any": "error",
+        "typescript/no-non-null-assertion": "error",
+        "no-restricted-globals": [
+          "error",
+          { "name": "fetch", "message": "The library asks for an HttpClient." },
+          { "name": "process", "message": "The library runs on any platform: ask for Effect's services." },
+          { "name": "Buffer", "message": "The library runs on any platform: use effect/encoding." },
+          { "name": "Bun", "message": "The library runs on any platform: ask for Effect's services." }
+        ],
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              { "name": "effect", "message": "Import Effect by subpath (effect/Schema), never the effect barrel." }
+            ],
+            "patterns": [
+              {
+                "group": ["node:*", "bun:*", "@effect/platform-*"],
+                "message": "The library runs on any platform: ask for Effect's services."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      // Tests run Effects through @effect/vitest (`it.effect`, `layer`): none runs an Effect itself (PAT-09).
+      "files": ["test/**/*.ts"],
+      "rules": {
+        "no-restricted-properties": [
+          "error",
+          { "object": "Effect", "property": "runPromise", "message": "PAT-09: tests run Effects with it.effect." },
+          { "object": "Effect", "property": "runPromiseExit", "message": "PAT-09: tests run Effects with it.effect." },
+          { "object": "Effect", "property": "runSync", "message": "PAT-09: tests run Effects with it.effect." },
+          { "object": "Effect", "property": "runSyncExit", "message": "PAT-09: tests run Effects with it.effect." },
+          { "object": "Effect", "property": "runFork", "message": "PAT-09: tests run Effects with it.effect." },
+          { "object": "Effect", "property": "runCallback", "message": "PAT-09: tests run Effects with it.effect." }
+        ]
+      }
+    }
+  ]
+}

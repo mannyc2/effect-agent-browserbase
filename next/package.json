@@ -1,0 +1,68 @@
+{
+  "name": "@effect-browser/browserbase",
+  "version": "0.4.0-alpha.0",
+  "description": "Browserbase's browsers for effect-browser",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mannyc2/effect-agent-browserbase.git"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "bun": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./internal/*": null,
+    "./*": {
+      "bun": "./src/*.ts",
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "tag": "alpha"
+  },
+  "scripts": {
+    "prepare": "effect-tsgo patch",
+    "fmt": "dprint fmt",
+    "types": "tsc -p . && tsc -p test && tsc -p checks",
+    "lint": "dprint check && effect-tsgo oxlint --type-aware --deny-warnings src test",
+    "test": "vitest run",
+    "local": "bun checks/local.ts",
+    "prepack": "rm -rf dist && tsc -p tsconfig.build.json"
+  },
+  "dependencies": {
+    "@distilled.cloud/browserbase": "1.0.0-rc.25",
+    "@distilled.cloud/core": "1.0.0-rc.25"
+  },
+  "peerDependencies": {
+    "@effect-browser/cdp": "^0.4.0-alpha.0",
+    "effect": "~4.2.2",
+    "effect-browser": "^0.4.0-alpha.0"
+  },
+  "devDependencies": {
+    "@effect-browser/cdp": "0.4.0-alpha.0",
+    "@effect-browser/chromium": "0.4.0-alpha.0",
+    "@effect/platform-node": "4.2.2",
+    "@effect/tsgo": "0.76.0",
+    "@effect/vitest": "4.2.1",
+    "@types/bun": "1.4.5",
+    "@types/node": "26.6.11",
+    "dprint": "0.66.3",
+    "effect": "4.2.2",
+    "effect-browser": "0.4.0-alpha.0",
+    "oxlint": "1.96.0",
+    "oxlint-tsgolint": "7.0.2009",
+    "typescript": "7.1.1-rc",
+    "vitest": "5.1.2"
+  },
+  "packageManager": "bun@1.4.2"
+}

@@ -9,9 +9,9 @@ import { list } from "./sessions.ts"
 
 /**
  * Holds a context for one session until the scope closes. The layers here take it before they make a session with
- * `persist: true`. This one is for the sessions of one program. Several programs also ask Browserbase who uses a context, but
- * two that ask at the same moment both find it free. Give those a lock that they share, such as one in a database:
- * `Effect.provideService(Browserbase.ContextLock, (contextId) => …)`.
+ * `persist: true`. This one knows of the sessions of its own program. Those of others are asked for at Browserbase, but
+ * two programs that ask at the same moment both find a context free. Give such programs a lock that they share, as in a
+ * database: `Effect.provideService(Browserbase.ContextLock, (contextId) => …)`.
  */
 export const ContextLock = /*#__PURE__*/ Context.Reference<
   (contextId: string) => Effect.Effect<unknown, never, Scope.Scope>
@@ -29,7 +29,7 @@ export const ContextLock = /*#__PURE__*/ Context.Reference<
 
 /** Marks a session that saves, so that it is found after its end too. */
 export const savesTo = (contextId: string) => ({ savesTo: contextId })
-/** The sessions that use a context, or ended so lately that they may not have saved yet. Browserbase doesn't tell when they have. */
+/** The sessions that use a context, or ended so lately that they may still save to it. Browserbase doesn't tell. */
 const users = Effect.fnUntraced(function*(contextId: string) {
   const [running, pending, marked] = yield* Effect.all([
     list({ status: "RUNNING" }),
@@ -37,10 +37,10 @@ const users = Effect.fnUntraced(function*(contextId: string) {
     list({ q: `user_metadata['savesTo']:'${contextId}'` })
   ], { concurrency: 3 })
   const lately = DateTime.add(yield* DateTime.now, { seconds: -10 })
-  return [
-    ...Array.filter([...running, ...pending], (session) => session.contextId === contextId),
-    ...Array.filter(marked, ({ endedAt }) => endedAt != null && DateTime.isGreaterThan(endedAt, lately))
-  ]
+  return Array.filter([...running, ...pending, ...marked], (session) =>
+    session.endedAt == null
+      ? session.contextId === contextId && (session.status === "RUNNING" || session.status === "PENDING")
+      : DateTime.isGreaterThan(session.endedAt, lately))
 })
 
 /** Waits until no other session uses a context, and holds it until the scope closes. */
